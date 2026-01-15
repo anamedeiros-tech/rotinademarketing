@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Pro | Gestão de Loja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc; 
+            user-select: none;
+        }
+        .active-tab { 
+            border-bottom: 3px solid #f97316; 
+            color: #f97316; 
+            font-weight: 700;
+        }
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08); }
+        .progress-transition { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .task-done { opacity: 0.5; filter: grayscale(1); }
+        .task-done h3 { text-decoration: line-through; }
+        
+        .orange-gradient {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        }
+        .black-gradient {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Cabeçalho Fixo -->
+    <nav class="bg-black text-white sticky top-0 z-50 shadow-xl">
+        <div class="max-w-3xl mx-auto px-4 py-5">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tighter italic uppercase text-white">MARKETING</h1>
+                    <p class="text-[9px] font-bold text-orange-500 uppercase tracking-[0.2em]">Painel de Controle</p>
+                </div>
+                <div class="text-right">
+                    <span id="progress-text" class="text-sm font-black text-orange-500">0%</span>
+                    <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Concluído</p>
+                </div>
+            </div>
+            
+            <!-- Barra de Progresso Visual (Mantida para a funcionária) -->
+            <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="progress-transition bg-orange-500 h-full w-0 shadow-[0_0_10px_#f97316]"></div>
+            </div>
+        </div>
+
+        <!-- Menu de Navegação -->
+        <div class="flex justify-around bg-white border-b overflow-x-auto hide-scrollbar">
+            <button onclick="switchTab('cronograma')" id="tab-cronograma" class="py-4 px-4 text-[10px] font-bold active-tab flex flex-col items-center gap-1 min-w-[80px]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                ROTINA
+            </button>
+            <button onclick="switchTab('checklist')" id="tab-checklist" class="py-4 px-4 text-[10px] font-bold text-slate-400 flex flex-col items-center gap-1 min-w-[80px]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                CONTEÚDO
+            </button>
+            <button onclick="switchTab('trafego')" id="tab-trafego" class="py-4 px-4 text-[10px] font-bold text-slate-400 flex flex-col items-center gap-1 min-w-[80px]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                TRÁFEGO
+            </button>
+            <button onclick="switchTab('relatorio')" id="tab-relatorio" class="py-4 px-4 text-[10px] font-bold text-slate-400 flex flex-col items-center gap-1 min-w-[80px]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                RELATÓRIO
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-4 py-8">
+        
+        <!-- SEÇÃO 1: ROTINA INTEGRADA -->
+        <div id="section-cronograma" class="space-y-4">
+            <div id="mission-card" class="black-gradient rounded-[2rem] p-6 text-white card-shadow mb-6 relative overflow-hidden border-b-4 border-orange-500 shadow-xl">
+                <div class="absolute -right-4 -top-4 opacity-10 text-orange-500">
+                    <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="relative z-10">
+                    <span class="text-orange-500 font-black text-[10px] tracking-[0.3em] uppercase italic">Foco Operacional</span>
+                    <h2 id="day-mission-title" class="text-2xl font-black italic mt-1 leading-tight uppercase text-white">Rotina Diária</h2>
+                    <div class="flex items-center gap-2 mt-3">
+                        <span id="day-mission-goal" class="bg-orange-500 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-tighter italic">META</span>
+                        <p id="day-mission-desc" class="text-xs text-slate-300 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between px-2 mb-4">
+                <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fluxo de Trabalho Unificado</h2>
+            </div>
+            
+            <div id="cronograma-list" class="space-y-4">
+                <!-- Conteúdo dinâmico via JS -->
+            </div>
+        </div>
+
+        <!-- SEÇÃO 2: CHECKLIST CONTEÚDO -->
+        <div id="section-checklist" class="hidden space-y-4">
+            <div class="bg-black rounded-3xl p-7 text-white card-shadow mb-6 flex justify-between items-center border-l-8 border-orange-500">
+                <div>
+                    <h2 class="text-2xl font-black italic uppercase">Conteúdo</h2>
+                    <p class="text-slate-400 text-xs font-medium uppercase tracking-wider italic">Produção e Criativos</p>
+                </div>
+                <div class="text-3xl opacity-50">📱</div>
+            </div>
+            
+            <div id="full-checklist" class="bg-white rounded-3xl p-5 card-shadow space-y-3 border border-slate-100">
+                <!-- Conteúdo dinâmico via JS -->
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: TRÁFEGO -->
+        <div id="section-trafego" class="hidden space-y-4">
+            <div class="orange-gradient rounded-3xl p-7 text-white card-shadow mb-6 flex justify-between items-center shadow-orange-100 shadow-xl">
+                <div>
+                    <h2 class="text-2xl font-black italic uppercase text-white">Tráfego</h2>
+                    <p class="text-orange-100 text-xs font-medium uppercase tracking-wider italic">Anúncios e Remarketing</p>
+                </div>
+                <div class="text-3xl text-white/50 animate-pulse">🎯</div>
+            </div>
+
+            <div id="traffic-checklist" class="bg-white rounded-3xl p-5 card-shadow space-y-3 border border-slate-100">
+                <!-- Conteúdo dinâmico via JS -->
+            </div>
+        </div>
+
+        <!-- SEÇÃO 4: RELATÓRIO -->
+        <div id="section-relatorio" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-8 card-shadow border border-slate-100">
+                <h3 class="text-xl font-black text-black mb-2 italic uppercase tracking-tighter italic">Relatório Final</h3>
+                <p class="text-sm text-slate-500 mb-8 font-medium italic">Resumo de desempenho para a gerência.</p>
+                
+                <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block tracking-widest italic font-bold">Feedback Leads e Comercial</label>
+                <textarea id="daily-obs" rows="4" class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm mb-6 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all" placeholder="Quantos leads hoje? Algum lead muito quente? Feedback da equipe comercial?"></textarea>
+                
+                <button onclick="previewReport()" class="w-full orange-gradient text-white font-black py-5 rounded-2xl shadow-xl shadow-orange-200 active:scale-95 transition-all uppercase tracking-widest text-sm italic">
+                    Gerar Relatório Detalhado
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Relatório -->
+    <div id="modal-report" class="fixed inset-0 bg-black/90 z-[100] hidden items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-white w-full max-w-md rounded-[2.5rem] overflow-hidden shadow-2xl">
+            <div class="p-8 bg-black text-white">
+                <div class="w-12 h-1 bg-orange-500 rounded-full mb-4"></div>
+                <h4 class="text-xl font-black italic uppercase text-white">Relatório Concluído</h4>
+                <p class="text-xs text-slate-400 font-medium tracking-wide italic font-bold">Resumo das tarefas executadas.</p>
+            </div>
+            <div class="p-8">
+                <div id="report-text" class="bg-slate-50 border-2 border-slate-100 p-5 rounded-2xl text-xs font-mono text-slate-700 whitespace-pre-wrap max-h-64 overflow-y-auto mb-8 leading-relaxed"></div>
+                
+                <div class="flex flex-col gap-3">
+                    <button onclick="copyToClipboard()" class="w-full orange-gradient text-white font-black py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg shadow-orange-100 uppercase text-xs tracking-widest italic">
+                        Copiar Relatório
+                    </button>
+                    <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-600 font-black py-4 rounded-2xl uppercase text-[10px] tracking-widest italic">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão de Reinício -->
+    <button onclick="resetAll()" class="fixed bottom-6 right-6 bg-black w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-orange-500 transition-all border-2 border-orange-500/20 active:scale-90">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+    </button>
+
+    <script>
+        // Planejamento diário baseado no dia da semana
+        const marketingPlanning = {
+            1: { title: "Vídeo de SUV", goal: "Venda Direta", desc: "Produzir vídeo com chamada específica para SUVs em estoque." },
+            2: { title: "Dicas de Valor", goal: "Confiança", desc: "Vídeo informativo sobre manutenção ou cuidados com o veículo." },
+            3: { title: "Carrossel Técnico", goal: "Captura Leads", desc: "Série de fotos focadas em detalhes e opcionais de um veículo." },
+            4: { title: "Entrega de Chaves", goal: "Prova Social", desc: "Registrar o momento da entrega e satisfação do cliente." },
+            5: { title: "Destaque de Estoque", goal: "Venda Rápida", desc: "Vídeo focado em oferta agressiva para fechar a semana." },
+            6: { title: "Resumo da Loja", goal: "Visibilidade", desc: "Stories rápidos de todas as opções disponíveis no pátio." },
+            0: { title: "Planejamento", goal: "Estratégia", desc: "Organizar pauta e metas para a semana seguinte." }
+        };
+
+        const timelineBase = [
+            { time: "09:00", title: "Estratégia e Planejamento", desc: "Revisar metas, conferir calendário de postagens e preparar ofertas de tráfego.", icon: "📋", color: "orange" },
+            { time: "10:30", title: "Produção de Campo", desc: "Gravar vídeos/fotos no pátio e captar materiais para novos anúncios.", icon: "📸", color: "black" },
+            { time: "13:30", title: "Setup e Publicação", desc: "Edição de vídeo, postagens sociais e atualização de criativos no Meta Ads.", icon: "🎞️", color: "orange" },
+            { time: "15:30", title: "Interação e Leads", desc: "Responder Directs, gerir leads do Meta e alinhar qualidade com equipe comercial.", icon: "🎯", color: "black" },
+            { time: "17:15", title: "Análise e Relatório", desc: "Monitorar desempenho, participar de plantões técnicos e consolidar feedback.", icon: "🏁", color: "orange" }
+        ];
+
+        const contentTasks = [
+            "Conferir calendário de postagens",
+            "Postar no Status do WhatsApp",
+            "Stories de bastidores da loja",
+            "Responder Directs e Comentários",
+            "Organizar banco de imagens",
+            "Registrar feedbacks de clientes"
+        ];
+
+        const trafficTasks = [
+            "Planejamento de campanhas e ofertas",
+            "Manter ativo: 1 campanha de prova social",
+            "Manter ativo: 1 campanha de dicas/valor",
+            "Atualizar criativos no Gerenciador Meta",
+            "Monitorar leads e CPL",
+            "Alinhamento com equipe comercial",
+            "Participar dos plantões de tráfego pago"
+        ];
+
+        let checkedItems = JSON.parse(localStorage.getItem('mkt_tasks_v7')) || [];
+
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+
+        function safeSetHTML(id, html) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        }
+
+        function render() {
+            const today = new Date().getDay(); 
+            const plan = marketingPlanning[today] || marketingPlanning[1];
+
+            safeSetText('day-mission-title', plan.title);
+            safeSetText('day-mission-goal', plan.goal);
+            safeSetText('day-mission-desc', plan.desc);
+
+            const timelineHTML = timelineBase.map((item, idx) => `
+                <div onclick="toggleTask('time-${idx}')" class="bg-white rounded-[2rem] p-5 card-shadow border-l-8 ${item.color === 'orange' ? 'border-orange-500' : 'border-black'} flex items-center gap-5 cursor-pointer transition-all active:scale-95 ${checkedItems.includes('time-'+idx) ? 'task-done' : ''}">
+                    <div class="text-3xl">${item.icon}</div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-baseline mb-1">
+                            <h3 class="font-black text-black text-sm uppercase italic tracking-tight">${item.title}</h3>
+                            <span class="text-[9px] font-black text-orange-500 bg-orange-50 px-2 py-0.5 rounded tracking-tighter">${item.time}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 font-medium leading-tight">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+            safeSetHTML('cronograma-list', timelineHTML);
+
+            const contentHTML = contentTasks.map((task, idx) => `
+                <div onclick="toggleTask('cont-${idx}')" class="flex items-center gap-4 p-4 hover:bg-slate-50 rounded-2xl cursor-pointer">
+                    <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${checkedItems.includes('cont-'+idx) ? 'bg-black border-black text-orange-500' : 'border-slate-200'}">
+                        ${checkedItems.includes('cont-'+idx) ? '✓' : ''}
+                    </div>
+                    <span class="text-sm font-bold ${checkedItems.includes('cont-'+idx) ? 'text-slate-300 line-through font-medium' : 'text-slate-700 tracking-tight'}">${task}</span>
+                </div>
+            `).join('');
+            safeSetHTML('full-checklist', contentHTML);
+
+            const trafficHTML = trafficTasks.map((task, idx) => `
+                <div onclick="toggleTask('traf-${idx}')" class="flex items-center gap-4 p-4 hover:bg-orange-50 rounded-2xl cursor-pointer">
+                    <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${checkedItems.includes('traf-'+idx) ? 'bg-orange-500 border-orange-500 text-white' : 'border-slate-200'}">
+                        ${checkedItems.includes('traf-'+idx) ? '✓' : ''}
+                    </div>
+                    <span class="text-sm font-bold ${checkedItems.includes('traf-'+idx) ? 'text-slate-300 line-through font-medium' : 'text-slate-700 tracking-tight'}">${task}</span>
+                </div>
+            `).join('');
+            safeSetHTML('traffic-checklist', trafficHTML);
+
+            updateProgress();
+        }
+
+        function toggleTask(id) {
+            if (checkedItems.includes(id)) {
+                checkedItems = checkedItems.filter(item => item !== id);
+            } else {
+                checkedItems.push(id);
+            }
+            localStorage.setItem('mkt_tasks_v7', JSON.stringify(checkedItems));
+            render();
+        }
+
+        function updateProgress() {
+            const total = timelineBase.length + contentTasks.length + trafficTasks.length;
+            const percentage = Math.round((checkedItems.length / total) * 100);
+            const bar = document.getElementById('progress-bar');
+            if (bar) bar.style.width = percentage + '%';
+            safeSetText('progress-text', percentage + '%');
+        }
+
+        function switchTab(tab) {
+            const sections = ['cronograma', 'checklist', 'trafego', 'relatorio'];
+            sections.forEach(s => {
+                const sectionEl = document.getElementById(`section-${s}`);
+                const tabEl = document.getElementById(`tab-${s}`);
+                if (sectionEl) sectionEl.classList.add('hidden');
+                if (tabEl) {
+                    tabEl.classList.remove('active-tab');
+                    tabEl.classList.add('text-slate-400');
+                }
+            });
+            const targetSection = document.getElementById(`section-${tab}`);
+            const targetTab = document.getElementById(`tab-${tab}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+            if (targetTab) {
+                targetTab.classList.add('active-tab');
+                targetTab.classList.remove('text-slate-400');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function previewReport() {
+            const obsEl = document.getElementById('daily-obs');
+            const obs = obsEl ? obsEl.value : '';
+            
+            // FILTRAGEM DAS TAREFAS EXATAS
+            const doneTimeline = timelineBase.filter((_, i) => checkedItems.includes(`time-${i}`)).map(t => " ✅ " + t.title);
+            const doneContent = contentTasks.filter((_, i) => checkedItems.includes(`cont-${i}`)).map(t => " ✅ " + t);
+            const doneTraffic = trafficTasks.filter((_, i) => checkedItems.includes(`traf-${i}`)).map(t => " ✅ " + t);
+
+            let report = `📊 *RELATÓRIO DE MARKETING DIÁRIO*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+            if (doneTimeline.length > 0) {
+                report += `🕒 *CRONOGRAMA CONCLUÍDO:*\n${doneTimeline.join('\n')}\n\n`;
+            }
+
+            if (doneContent.length > 0) {
+                report += `📱 *CONTEÚDO PRODUZIDO:*\n${doneContent.join('\n')}\n\n`;
+            }
+
+            if (doneTraffic.length > 0) {
+                report += `🎯 *GESTÃO DE TRÁFEGO:*\n${doneTraffic.join('\n')}\n\n`;
+            }
+
+            if (!doneTimeline.length && !doneContent.length && !doneTraffic.length) {
+                report += `⚠️ Nenhuma tarefa foi marcada como concluída hoje.\n\n`;
+            }
+
+            report += `💡 *FEEDBACK LEADS E COMERCIAL:*\n${obs || 'Nenhuma observação inserida.'}\n\n`;
+            report += `━━━━━━━━━━━━━━━━━━━━\n_Enviado via Painel de Controle de Marketing_`;
+
+            safeSetText('report-text', report);
+            const modal = document.getElementById('modal-report');
+            if (modal) modal.classList.replace('hidden', 'flex');
+        }
+
+        function closeModal() { 
+            const modal = document.getElementById('modal-report');
+            if (modal) modal.classList.replace('flex', 'hidden'); 
+        }
+
+        function copyToClipboard() {
+            const textEl = document.getElementById('report-text');
+            if (!textEl) return;
+            const text = textEl.innerText;
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            const btn = event.currentTarget;
+            btn.innerText = 'COPIADO!';
+            setTimeout(() => { btn.innerText = 'Copiar Relatório'; }, 2000);
+        }
+
+        function resetAll() {
+            if(confirm("Deseja reiniciar a rotina para um novo dia?")) {
+                checkedItems = [];
+                localStorage.removeItem('mkt_tasks_v7');
+                const obsEl = document.getElementById('daily-obs');
+                if (obsEl) obsEl.value = "";
+                render();
+            }
+        }
+
+        window.onload = () => {
+            render();
+        };
+    </script>
+</body>
+</html>
